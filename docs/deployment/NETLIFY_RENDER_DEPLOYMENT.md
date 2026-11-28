@@ -73,17 +73,18 @@ Root Blueprint lives in [render.yaml](../../render.yaml). All 4 services share `
 ### Production / Staging Migrations (NEVER run `prisma db push`)
 Baseline SQL migration lives at `packages/database/prisma/migrations/20261126000000_init/migration.sql`.
 
-1. **Automated on Render Deploys**: `render.yaml` configures `preDeployCommand: npm run db:migrate:deploy` (`prisma migrate deploy`), executing only pending migrations after build and before routing traffic to the new container.
-2. **Manual Staging/Production Verification**:
+1. **Automated on Paid Render Deploys (`render.yaml`)**: Configures `preDeployCommand: npm run db:migrate:deploy` (`prisma migrate deploy`), executing only pending migrations after build and before routing traffic to the new container.
+2. **Automated on Free Render Deploys (`render.free.yaml`)**: Because Render Free Web Services do **not** support `preDeployCommand`, `render.free.yaml` runs `npm run db:migrate:deploy` at the end of `buildCommand` (after `db:generate` and all `@auctioncraze/*` workspace builds). Ensure Neon's Direct `DATABASE_URL` is provided at Blueprint import / Render Environment so `prisma migrate deploy` can connect during build. Never place `npm run db:seed` inside `buildCommand` (run `npm run db:seed` once manually).
+3. **Manual Staging/Production Verification**:
    ```bash
    DATABASE_URL="<TARGET_DB_URL>" npx prisma migrate status --schema=packages/database/prisma/schema.prisma
    DATABASE_URL="<TARGET_DB_URL>" npm run db:migrate:deploy
    ```
-3. **One-Time Baseline Existing DB (only if migrating an existing pre-Prisma-Migrate DB)**:
+4. **One-Time Baseline Existing DB (only if migrating an existing pre-Prisma-Migrate DB)**:
    ```bash
    npx prisma migrate resolve --applied 20261126000000_init --schema=packages/database/prisma/schema.prisma
    ```
-4. **Initial Player Catalog Seed** (idempotent across `MasterPlayer`, safe on fresh database):
+5. **Initial Player Catalog Seed** (idempotent across `MasterPlayer`, safe on fresh database):
    Run once from the Render API Shell (or repo root targeting staging `DATABASE_URL`):
    ```bash
    npm run db:seed
