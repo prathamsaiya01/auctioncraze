@@ -35,9 +35,9 @@ module.exports = {
         }
       },
       fontFamily: {
-        display: ['var(--font-display)', 'sans-serif'],
-        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
-        mono: ['var(--font-mono)', 'monospace']
+        display: ['var(--font-display)', 'Bahnschrift', 'DIN Condensed', 'Arial Narrow', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-sans)', 'Segoe UI', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['var(--font-mono)', 'ui-monospace', 'SFMono-Regular', 'Consolas', 'monospace']
       },
       boxShadow: {
         'gold-glow': '0 0 28px -6px rgba(212, 175, 55, 0.45)',
